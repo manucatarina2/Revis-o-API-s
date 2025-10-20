@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Previsão do Tempo | Caminho do Sol</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #FFD93D 0%, #FF8E53 50%, #FF6B9D 100%);
+      min-height: 100vh;
+      color: #333;
+    }
+
+    .weather-icon { width: 100px; margin: 10px auto; }
+    .location { font-size: 1.8rem; font-weight: 600; margin-bottom: 10px; color: #111; }
+    .temperature { font-size: 2.5rem; font-weight: 700; color: #FF8E53; margin-bottom: 5px; }
+    .weather-description { text-transform: capitalize; color: #555; margin-bottom: 15px; }
+
+    .weather-info {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .info-card {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+
+    .info-label { font-weight: 500; color: #475569; }
+    .info-value { font-weight: 700; color: #FF8E53; font-size: 1.1rem; }
+
+    .btn-gradient {
+      background: linear-gradient(90deg, #FF6B9D 0%, #FF8E53 100%);
+      transition: all 0.3s ease;
+    }
+
+    .btn-gradient:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+
+<body>
+  <!-- HEADER -->
+  <header class="bg-white/90 shadow-md backdrop-blur-sm">
+    <div class="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
+      <a href="index.html" class="text-[#FF6B9D] font-semibold hover:underline">← Voltar</a>
+      <h1 class="text-2xl font-bold text-gray-800">Previsão do Tempo</h1>
+      <div></div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="max-w-4xl mx-auto p-6">
+    <div class="bg-white p-6 rounded-2xl shadow-xl mb-6">
+      <label for="cityInput" class="block text-sm font-medium mb-2 text-gray-700">Digite a cidade:</label>
+      <div class="flex gap-2">
+        <input id="cityInput" type="text" class="flex-1 border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-[#FF8E53]" placeholder="Ex: São Paulo">
+        <button onclick="getWeather()" class="btn-gradient text-white px-6 py-2 rounded-lg font-medium">
+          Buscar
+        </button>
+      </div>
+    </div>
+
+    <div id="weatherInfo" class="bg-white p-6 rounded-2xl shadow-xl text-center"></div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="text-center py-6 text-white font-light">
+     Continue sua jornada ensolarada pelo Caminho do Sol 
+  </footer>
+
+  <!-- SCRIPT -->
+ <script>
+function getWeather() {
+  const apiKey = "438acaea846bd2366ed46c82586868b9";
+  const city = document.getElementById("cityInput").value.trim();
+  const weatherDiv = document.getElementById("weatherInfo");
+
+  if (!city) {
+    weatherDiv.innerHTML = "<p style='color:red;'>Digite o nome de uma cidade.</p>";
+    return;
+  }
+
+  weatherDiv.innerHTML = '<p><img src="carregando.png" alt="Carregando" style="width:20px; height:20px; vertical-align:middle;"> Carregando...</p>';
+
+  const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric&lang=pt_br`;
+
+  fetch(url)
+    .then(response => response.json().then(data => ({ status: response.status, body: data })))
+    .then(({ status, body }) => {
+      if (status !== 200) {
+        if (body.cod === "401") throw new Error("Chave de API inválida ou não ativada.");
+        if (body.cod === "404") throw new Error("Cidade não encontrada.");
+        if (body.cod === "429") throw new Error("Limite de requisições atingido.");
+        throw new Error(`Erro desconhecido: ${body.message}`);
+      }
+
+      const { name, main, weather } = body;
+      const iconUrl = `https://openweathermap.org/img/wn/${weather[0].icon}@2x.png`;
+
+      weatherDiv.innerHTML = `
+        <div class="location">${name}</div>
+        <img src="${iconUrl}" alt="${weather[0].description}" class="weather-icon">
+        <div class="temperature">${main.temp}°C</div>
+        <div class="weather-description">${weather[0].description}</div>
+
+        <div class="weather-info">
+          <div class="info-card">
+            <div class="info-label">Sensação</div>
+            <div class="info-value">${main.feels_like}°C</div>
+          </div>
+          <div class="info-card">
+            <div class="info-label">Umidade</div>
+            <div class="info-value">${main.humidity}%</div>
+          </div>
+          <div class="info-card">
+            <div class="info-label">Mínima</div>
+            <div class="info-value">${main.temp_min}°C</div>
+          </div>
+          <div class="info-card">
+            <div class="info-label">Máxima</div>
+            <div class="info-value">${main.temp_max}°C</div>
+          </div>
+        </div>
+      `;
+    })
+    .catch(error => {
+      weatherDiv.innerHTML = `<p style='color:red;'>${error.message}</p>`;
+      console.error("Erro ao buscar o clima:", error);
+    });
+}
+</script>
+</body>
+</html>

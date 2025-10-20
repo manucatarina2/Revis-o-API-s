@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapa de Viagem | Caminho do Sol</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+</head>
+<body class="bg-gradient-to-br from-yellow-400 via-orange-400 to-pink-400 min-h-screen font-[Poppins] flex flex-col">
+
+  <!-- HEADER -->
+  <header class="bg-white shadow-lg">
+    <div class="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
+      <a href="index.html" class="text-orange-600 font-semibold hover:underline">← Voltar</a>
+      <h1 class="text-2xl font-bold text-orange-600">Mapa de Viagem</h1>
+      <div></div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="flex-1 max-w-4xl mx-auto p-6 text-center w-full">
+    <div class="bg-white p-6 rounded-2xl shadow-xl mb-6">
+      <label class="block text-sm font-medium mb-2 text-gray-700" for="destino">Digite o local:</label>
+      <div class="flex gap-2">
+        <input id="destino" type="text" class="flex-1 border border-gray-300 rounded-xl px-4 py-2 focus:ring-2 focus:ring-pink-400 focus:outline-none" placeholder="Ex: Rio de Janeiro">
+        <button id="buscar" class="bg-gradient-to-r from-orange-400 via-orange-400 to-pink-500 text-white px-6 py-2 rounded-xl font-semibold shadow hover:opacity-90 transition">Buscar</button>
+      </div>
+    </div>
+
+    <!-- MAPA -->
+    <div id="mapa" class="w-full h-96 rounded-2xl shadow-xl"></div>
+  </main>
+
+  <!-- RODAPÉ -->
+  <footer class="text-center py-6 text-white font-light">
+     Explore o mundo com cores quentes!
+  </footer>
+
+<script>
+let mapa = L.map('mapa').setView([0, 0], 2);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '© OpenStreetMap contributors'
+}).addTo(mapa);
+
+document.getElementById("buscar").addEventListener("click", () => {
+  const destino = document.getElementById("destino").value.trim();
+  if (!destino) return alert("Digite um local!");
+
+  const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(destino)}`;
+
+  fetch(url)
+    .then(resposta => resposta.json()) // Converte a resposta para JSON
+    .then(dados => {
+      if (!dados.length) return alert("Local não encontrado!");
+      
+      const { lat, lon, display_name } = dados[0];
+      mapa.setView([lat, lon], 12);
+
+      L.marker([lat, lon])
+        .addTo(mapa)
+        .bindPopup(`<b class="text-orange-500">${display_name}</b>`)
+        .openPopup();
+    })
+    .catch(erro => console.error("Erro:", erro));
+});
+</script>
+
+
+</body>
+</html>
